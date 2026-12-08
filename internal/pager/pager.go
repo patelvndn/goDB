@@ -129,7 +129,7 @@ func (p *Pager) AllocatePage() (*Page, error) {
 	prevFileSize := info.Size()
 
 	// get page id
-	id := uint16(info.Size()) / uint16(p.pageSize)
+	id := uint16(info.Size() / int64(p.pageSize))
 
 	// go to end of file and allocate pageSize number of bytes
 	err = allocateBytes(p, prevFileSize)

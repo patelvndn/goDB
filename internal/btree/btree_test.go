@@ -1,6 +1,7 @@
 package btree
 
 import (
+	"fmt"
 	"math/rand"
 	"os"
 	"sort"
@@ -173,9 +174,11 @@ func TestInsertThenSearchSingleKey(t *testing.T) {
 
 func TestInsertMultipleThenSearchEach(t *testing.T) {
 	bt := newTestTree(t, 2)
-	keys := []uint32{10, 20, 5, 15, 25, 1, 30, 3, 2, 4, 44, 67, 87, 546, 12}
+	keys := make([]uint32, 1000)
+	for i := range keys {
+		keys[i] = uint32(i + 1)
+	}
 	for _, k := range keys {
-
 		if err := bt.InsertNode(k); err != nil {
 			t.Fatalf("unexpected error inserting %d: %v", k, err)
 		}
@@ -308,9 +311,13 @@ func TestRemove_RootCollapsesToChild(t *testing.T) {
 	}
 
 	for _, k := range []uint32{10, 20, 30, 40} {
+		fmt.Println("removing..", k)
 		if err := bt.RemoveNode(k); err != nil {
 			t.Fatalf("unexpected error removing %d: %v", k, err)
 		}
+		fmt.Println("removed..", k)
+
+		fmt.Println(bt.root)
 		validateTree(t, bt)
 		t.Logf("removed %d, root keys now %v", k, bt.root.Keys)
 	}
