@@ -51,6 +51,6 @@ Also my experience in go as I try to get a lot better at it.
   - maxKey and minKey need to return the values associated with it as well 
   - persist root page ID ß∫
 
-  8. Had an type casting error in the pager... I get pageID by taking the entire file size and then divide it by page size and take that number + 1 to get the page ID. All pageIds are uint16 with max size ~64k bytes but the total fileSize was 69k bytes so it overflowed and made the math off. 
+  8. Had an type casting error in the pager... I get new allocated pageID by taking the entire file size and then divide it by page size and take that number + 1 to get the page ID. All pageIds are uint16 with max size ~64k bytes but the total fileSize was 69k bytes so it overflowed and made the math off. 
   - This needs to be redesigned later.
   - Also I tested with 10k inserts and it took 8 sec which seems very long, and 100k took even longer (~5 min), will need to investigate later
