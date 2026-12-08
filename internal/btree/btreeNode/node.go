@@ -37,8 +37,8 @@ func findIndex(keys []uint32, key uint32) int {
 	return len(keys)
 }
 
-func (n *Node) Insert(key uint32, t int, pager *pgr) (*Node, error) {
-	promotedKey, promotedValue, right, split, err := n.insert(key, t, pager)
+func (n *Node) Insert(key uint32, value string, t int, pager *pgr) (*Node, error) {
+	promotedKey, promotedValue, right, split, err := n.insert(key, value, t, pager)
 	if err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func (n *Node) Insert(key uint32, t int, pager *pgr) (*Node, error) {
 
 }
 
-func (n *Node) insert(key uint32, t int, pager *pgr) (uint32, string, *Node, bool, error) {
+func (n *Node) insert(key uint32, value string, t int, pager *pgr) (uint32, string, *Node, bool, error) {
 	i := findIndex(n.Keys, key)
 	// this is the node with the key
 	if 0 <= i && i < len(n.Keys) && n.Keys[i] == key {
@@ -72,7 +72,7 @@ func (n *Node) insert(key uint32, t int, pager *pgr) (uint32, string, *Node, boo
 	if n.IsLeaf {
 		// insert key into index i
 		n.Keys = slices.Insert(n.Keys, i, key)
-		n.Values = slices.Insert(n.Values, i, "nityaISchud")
+		n.Values = slices.Insert(n.Values, i, value)
 
 		// write page to persist data
 		_, err := pager.WritePage(n.PageId, encode(n, t))
@@ -89,7 +89,7 @@ func (n *Node) insert(key uint32, t int, pager *pgr) (uint32, string, *Node, boo
 			return 0, "", nil, false, err
 		}
 
-		promotedKey, promotedValue, right, split, err := child.insert(key, t, pager)
+		promotedKey, promotedValue, right, split, err := child.insert(key, value, t, pager)
 		if err != nil {
 			return 0, "", nil, false, err
 		}
