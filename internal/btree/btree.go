@@ -16,7 +16,6 @@ type Btree struct {
 	root  *Node
 	t     int
 	pager *pgr
-	// schema
 }
 
 /*
@@ -34,11 +33,9 @@ dtype interface
 ex String, Int, Time, Boolean
 
 	do we need an orchestration layer -> i think not right now but once we start including schemas then yea probably
-
 */
 
 func New(t int) (*Btree, error) {
-
 	// TODO: have t be a variable inside the pager
 	// we'll need multiple pagers anyway for different schemas
 
@@ -69,9 +66,9 @@ func New(t int) (*Btree, error) {
 	}, nil
 }
 
-func (bt *Btree) InsertNode(key uint32) error {
+func (bt *Btree) InsertNode(key uint32, value string) error {
 	// this logic needs to be moved
-	root, err := bt.root.Insert(key, bt.t, bt.pager)
+	root, err := bt.root.Insert(key, value, bt.t, bt.pager)
 
 	if err != nil {
 		return err

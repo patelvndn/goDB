@@ -163,7 +163,7 @@ func TestSearchEmptyTree(t *testing.T) {
 
 func TestInsertThenSearchSingleKey(t *testing.T) {
 	bt := newTestTree(t, 2)
-	if err := bt.InsertNode(10); err != nil {
+	if err := bt.InsertNode(10, "test10"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
 	_, _, found := bt.SearchNode(10)
@@ -179,7 +179,8 @@ func TestInsertMultipleThenSearchEach(t *testing.T) {
 		keys[i] = uint32(i + 1)
 	}
 	for _, k := range keys {
-		if err := bt.InsertNode(k); err != nil {
+		v := fmt.Sprintf("test%d", k)
+		if err := bt.InsertNode(k, v); err != nil {
 			t.Fatalf("unexpected error inserting %d: %v", k, err)
 		}
 
@@ -195,8 +196,8 @@ func TestInsertMultipleThenSearchEach(t *testing.T) {
 
 func TestSearchKeyNeverInserted(t *testing.T) {
 	bt := newTestTree(t, 2)
-	bt.InsertNode(10)
-	bt.InsertNode(20)
+	bt.InsertNode(10, "test10")
+	bt.InsertNode(20, "test20")
 
 	_, _, found := bt.SearchNode(99)
 	if found {
@@ -208,9 +209,9 @@ func TestSearchKeyNeverInserted(t *testing.T) {
 
 func TestInsertDuplicateKeyIsRejected(t *testing.T) {
 	bt := newTestTree(t, 2)
-	bt.InsertNode(10)
+	bt.InsertNode(10, "test10")
 
-	if err := bt.InsertNode(10); err == nil {
+	if err := bt.InsertNode(10, "test23e2d"); err == nil {
 		t.Error("inserting a key that already exists should return an error")
 	}
 	validateTree(t, bt)
@@ -220,7 +221,7 @@ func TestInsertDuplicateKeyIsRejected(t *testing.T) {
 
 func TestInsertPopulatesLeafKeys(t *testing.T) {
 	bt := newTestTree(t, 2)
-	bt.InsertNode(10)
+	bt.InsertNode(10, "test10")
 
 	if len(bt.root.Keys) != 1 {
 		t.Fatalf("expected root.keys to have 1 entry after one insert, got %v", bt.root.Keys)
@@ -233,7 +234,8 @@ func TestInsertPopulatesLeafKeys(t *testing.T) {
 func TestInsertKeepsKeysSorted(t *testing.T) {
 	bt := newTestTree(t, 2)
 	for _, k := range []uint32{30, 10, 20} {
-		bt.InsertNode(k)
+		v := fmt.Sprintf("test %d", k)
+		bt.InsertNode(k, v)
 	}
 
 	got := bt.root.Keys
@@ -257,7 +259,8 @@ func TestRemove_EmptyTree(t *testing.T) {
 func TestRemove_NonExistentKey(t *testing.T) {
 	bt := newTestTree(t, 2)
 	for _, k := range []uint32{10, 20, 30} {
-		bt.InsertNode(k)
+		v := fmt.Sprintf("test%d", k)
+		bt.InsertNode(k, v)
 	}
 	if err := bt.RemoveNode(99); err == nil {
 		t.Errorf("expected error removing key not present, got nil")
@@ -267,7 +270,7 @@ func TestRemove_NonExistentKey(t *testing.T) {
 
 func TestRemove_SingleKey(t *testing.T) {
 	bt := newTestTree(t, 2)
-	bt.InsertNode(10)
+	bt.InsertNode(10, "test10")
 
 	if err := bt.RemoveNode(10); err != nil {
 		t.Fatalf("unexpected error: %v", err)
@@ -282,7 +285,8 @@ func TestRemove_LeafNoUnderflow(t *testing.T) {
 	// 3-key leaf shouldn't need to borrow or merge.
 	bt := newTestTree(t, 2)
 	for _, k := range []uint32{10, 20, 30} {
-		bt.InsertNode(k)
+		v := fmt.Sprintf("test%d", k)
+		bt.InsertNode(k, v)
 	}
 
 	if err := bt.RemoveNode(20); err != nil {
@@ -304,20 +308,17 @@ func TestRemove_RootCollapsesToChild(t *testing.T) {
 	// root should shrink back down to a single leaf.
 	bt := newTestTree(t, 2)
 	for _, k := range []uint32{10, 20, 30, 40, 50} {
-		bt.InsertNode(k)
+		v := fmt.Sprintf("test%d", k)
+		bt.InsertNode(k, v)
 	}
 	if bt.root.IsLeaf {
 		t.Fatalf("setup invalid: expected root to have split already")
 	}
 
 	for _, k := range []uint32{10, 20, 30, 40} {
-		fmt.Println("removing..", k)
 		if err := bt.RemoveNode(k); err != nil {
 			t.Fatalf("unexpected error removing %d: %v", k, err)
 		}
-		fmt.Println("removed..", k)
-
-		fmt.Println(bt.root)
 		validateTree(t, bt)
 		t.Logf("removed %d, root keys now %v", k, bt.root.Keys)
 	}
@@ -336,7 +337,8 @@ func TestRemove_AllKeysAscending(t *testing.T) {
 	bt := newTestTree(t, 2)
 	keys := []uint32{10, 20, 5, 15, 25, 1, 30, 3, 2, 4, 44, 67, 87, 546, 12}
 	for _, k := range keys {
-		bt.InsertNode(k)
+		v := fmt.Sprintf("test%d", k)
+		bt.InsertNode(k, v)
 	}
 
 	sorted := append([]uint32(nil), keys...)
@@ -362,7 +364,8 @@ func TestRemove_AllKeysDescending(t *testing.T) {
 	bt := newTestTree(t, 2)
 	keys := []uint32{10, 20, 5, 15, 25, 1, 30, 3, 2, 4, 44, 67, 87, 546, 12}
 	for _, k := range keys {
-		bt.InsertNode(k)
+		v := fmt.Sprintf("test%d", k)
+		bt.InsertNode(k, v)
 	}
 
 	sorted := append([]uint32(nil), keys...)
@@ -395,7 +398,8 @@ func TestRemove_RandomOrder(t *testing.T) {
 
 	bt := newTestTree(t, 2)
 	for _, k := range keys {
-		if err := bt.InsertNode(k); err != nil {
+		v := fmt.Sprintf("test%d", k)
+		if err := bt.InsertNode(k, v); err != nil {
 			t.Fatalf("unexpected error inserting %d: %v", k, err)
 		}
 		validateTree(t, bt)
