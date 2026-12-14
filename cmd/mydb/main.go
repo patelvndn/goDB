@@ -12,7 +12,6 @@ import (
 
 func main() {
 
-
 	db, err := storage.NewDatabase()
 
 	if err != nil {
@@ -44,7 +43,7 @@ func main() {
 				fmt.Println("Usage: SET <key> <value>")
 				continue
 			}
-			key, err := strconv.ParseUint(args[0], 10, 32)
+			key, err := strconv.ParseUint(args[1], 10, 32)
 
 			if err != nil {
 				fmt.Println("There was an error converting the string to an integer value: ", err.Error())
@@ -57,7 +56,7 @@ func main() {
 				fmt.Println("Usage: GET <key>")
 				continue
 			}
-			key, err := strconv.ParseUint(args[0], 10, 32)
+			key, err := strconv.ParseUint(args[1], 10, 32)
 
 			if err != nil {
 				fmt.Println("There was an error converting the string to an integer value: ", err.Error())
@@ -94,5 +93,4 @@ func main() {
 		}
 	}
 
-	
 }
